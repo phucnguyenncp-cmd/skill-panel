@@ -22,6 +22,8 @@ By Phúc Nguyễn (N C P)
 
 ### Install
 
+Install once and the panel is on your computer for good: it works in every new Code session, whichever folder you open. A session that was already open may not have it until you start a new one.
+
 **Claude desktop app, Code tab**
 
 1. Click **+** next to the prompt box, choose **Plugins**, then **Add marketplace**.
@@ -52,7 +54,7 @@ Already know what you need? Type it in the box at the top of the panel, then pre
 
 - Press ☆ to pin a skill you use often.
 - Press **Đổi tên** (Change name) beside the heading to change your name.
-- If you close the panel, type `/bang-skill` to open it again.
+- If you close the panel, type `/bang-skill` in any Code session to open it again.
 
 ### Good to know
 
@@ -70,6 +72,8 @@ Một bảng nằm cạnh khung chat, gom tất cả skill bạn đang có thàn
 By Phúc Nguyễn (N C P)
 
 ### Cài đặt
+
+Chỉ cần cài một lần, bảng nằm luôn trên máy bạn: mở phiên Code mới nào, ở thư mục nào cũng dùng được. Phiên đã mở từ trước có thể chưa có bảng, bạn mở phiên mới là được.
 
 **App Claude trên máy tính, tab Code**
 
@@ -101,7 +105,7 @@ Mỗi skill có hai nút:
 
 - Bấm ☆ để ghim skill hay dùng.
 - Bấm **Đổi tên** cạnh tiêu đề để đổi tên của bạn.
-- Lỡ đóng bảng thì gõ `/bang-skill`.
+- Lỡ đóng bảng thì gõ `/bang-skill` ở bất kỳ phiên Code nào để mở lại.
 
 ### Cần biết
 
