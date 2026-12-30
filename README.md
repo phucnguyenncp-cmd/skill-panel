@@ -3,7 +3,15 @@
 **Guide | Hướng dẫn:** [English](#english) | [Tiếng Việt](#tiếng-việt)
 
 <p align="center">
+  <img src="assets/skill-panel-chat.png" width="900" alt="Khung chat của Claude bên trái, Bảng Skill bên phải: chọn skill logo-design, Claude giới thiệu, hỏi và làm logo">
+  <br>
+  <em>Illustration | Ảnh minh họa</em>
+</p>
+
+<p align="center">
   <img src="assets/skill-panel.png" width="760" alt="Bảng Skill cạnh khung chat của Claude: các mục có biểu tượng, mỗi skill là một thẻ có hình và hai nút Dùng, Gắn lệnh">
+  <br>
+  <em>Real screenshot | Ảnh chụp thật</em>
 </p>
 
 ## English
