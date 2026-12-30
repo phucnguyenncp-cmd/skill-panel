@@ -19,9 +19,19 @@ const REFRESH_MS = 30_000
 // long shelf drawn whole makes scrolling stick: cards come a page at a time.
 const PAGE = 12
 const ICON = 56
-const FROM_CHAT =
-  'Áp dụng skill này cho yêu cầu gần nhất của tôi trong đoạn chat này. ' +
-  'Nếu chưa có yêu cầu nào, hãy hỏi tôi cần làm gì.'
+// What Claude reads when a skill is picked with no task typed: it answers with
+// the skill's card and a question, and runs nothing yet.
+const askAbout = (skill: Skill): string =>
+  [
+    `Tôi vừa chọn skill "${skill.id}" trong Bảng Skill (${skill.about}).`,
+    'Khoan chạy skill. Hãy giới thiệu ngắn gọn, dễ hiểu theo mẫu:',
+    '- **Tên skill**',
+    '- **Mô tả:** skill này làm được gì',
+    '- **Gợi ý:** 3 việc skill này làm được ngay trong đoạn chat này, dựa trên việc chúng ta đang làm. ' +
+      'Nếu đoạn chat còn mới, hãy gợi ý những việc thường dùng nhất.',
+    'Cuối cùng, hỏi tôi muốn làm gì với skill này. Khi tôi trả lời, hãy dùng đúng skill đó để làm. ' +
+      `Nếu bạn không tự gọi được skill, hãy đưa tôi lệnh /${skill.id} để tôi gõ.`,
+  ].join('\n')
 
 const skills = atom({ plugin: 'skill-panel', key: 'skills' } as const, [], { shape: 's1' })
 const pins = atom({ plugin: 'skill-panel', key: 'pins' } as const, [], { shape: 's1' })
@@ -135,26 +145,38 @@ const togglePin = async ($: EngineInterface, id: string): Promise<void> => {
   await update($, pins, () => next)
 }
 
+/** "Dùng": the task typed in the panel runs at once; with none, Claude asks. */
 const runSkill = async ($: EngineInterface, skill: Skill): Promise<void> => {
   const typed = (await read($, request)).trim()
-  const box = typed === '' ? (await $.prompt.read()).text : ''
-  // "/app…" half typed in the chat box is a search for the skill, no request.
-  const draft = box.replace(/^\/\S*\s*/, '').trim()
-  const args = typed || draft || FROM_CHAT
+  await update($, hint, () => '')
+  await update($, last, () => (typed === '' ? `Claude sẽ hỏi bạn về ${skill.title}…` : `Đang dùng ${skill.title}…`))
 
-  if (box.trim() !== '') {
-    await $.prompt.fill({ text: '' })
+  const failed = async (error: unknown): Promise<void> => {
+    await update($, last, () => '')
+    $.ui.toast(`Không dùng được ${skill.title}: ${String(error)}`)
+  }
+  // Both settle long after the press, so neither is waited for.
+  if (typed === '') {
+    void $.prompt.submit({ text: askAbout(skill), asUser: true }).catch(failed)
+
+    return
   }
   await update($, request, () => '')
-  await update($, hint, () => '')
   await update($, round, n => n + 1)
-  await update($, last, () => skill.title)
+  void $.command.run({ command: skill.id, args: typed }).catch(failed)
+}
 
-  // Settles when the skill's run does, long after the press.
-  void $.command.run({ command: skill.id, args }).catch(async error => {
-    await update($, last, () => '')
-    $.ui.toast(`Không chạy được /${skill.id}: ${String(error)}`)
+/** "Gắn lệnh": writes the skill's command where the chat box's caret stands. */
+const insertCommand = async ($: EngineInterface, skill: Skill): Promise<void> => {
+  const { text, cursor } = await $.prompt.read()
+  const needsGap = cursor > 0 && !/\s/.test(text[cursor - 1] ?? ' ')
+  const { isFilled } = await $.prompt.fill({
+    text: `${needsGap ? ' ' : ''}/${skill.id} `,
+    mode: 'insert',
   })
+  if (!isFilled) {
+    $.ui.toast(`Chưa gắn được lệnh. Bạn gõ /${skill.id} vào ô chat nhé.`)
+  }
 }
 
 const tileWidth = (width: number, across: number): number =>
@@ -283,6 +305,16 @@ export const register: Register = on => {
         onPress={() => togglePin($, skill.id)}
       />
     )
+    const actions = (skill: Skill) => (
+      <Box flexDirection="row" flexWrap="wrap" gap="xs">
+        <Button key={`run:${skill.id}`} onPress={() => runSkill($, skill)}>
+          Dùng
+        </Button>
+        <Button key={`insert:${skill.id}`} onPress={() => insertCommand($, skill)}>
+          Gắn lệnh
+        </Button>
+      </Box>
+    )
     const caption = (skill: Skill) => (
       <Box flexDirection="column">
         <Text weight="semibold" wrap="truncate-end">
@@ -327,9 +359,7 @@ export const register: Register = on => {
             paddingX="sm"
             paddingBottom="sm"
           >
-            <Button key={`run:${skill.id}`} onPress={() => runSkill($, skill)}>
-              Dùng
-            </Button>
+            {actions(skill)}
             {star(skill)}
           </Box>
         </Box>
@@ -342,9 +372,7 @@ export const register: Register = on => {
         </Box>
         <Box flexDirection="row" gap={1} flexShrink={0}>
           {star(skill)}
-          <Button key={`run:${skill.id}`} onPress={() => runSkill($, skill)}>
-            Dùng
-          </Button>
+          {actions(skill)}
         </Box>
       </Box>
     )
@@ -430,7 +458,7 @@ export const register: Register = on => {
           )}
           <Input
             key={`request-${turn}`}
-            placeholder="Ví dụ: làm logo cho tiệm nail. Để trống thì skill dùng yêu cầu gần nhất trong chat."
+            placeholder="Ví dụ: làm logo cho tiệm nail. Để trống thì Claude sẽ hỏi bạn."
             submitLabel="Gợi ý skill"
             rows={2}
             onInput={value => void update($, request, () => value)}
@@ -440,7 +468,7 @@ export const register: Register = on => {
               await update($, pages, () => 1)
             }}
           />
-          {running !== '' && <Text color="success">Đang dùng {running}…</Text>}
+          {running !== '' && <Text color="success">{running}</Text>}
         </Box>
 
         {all.length === 0 && <Text dimColor>Đang tải danh sách skill…</Text>}

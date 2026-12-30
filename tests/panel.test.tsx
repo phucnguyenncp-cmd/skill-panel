@@ -24,7 +24,7 @@ const LIST = [
 ]
 
 const start = async ($: any, on: any, box = '', store: Record<string, unknown> = {}) => {
-  const seen = { list: [...LIST] as any[], ran: [] as any[], filled: [] as string[], opened: 0 }
+  const seen = { list: [...LIST] as any[], ran: [] as any[], filled: [] as any[], asked: [] as any[], opened: 0 }
   const clock = mock.clock(on, { now: 1_800_000_000_000 })
   mock.store(on, store)
   on('command.register', () => ({ value: { command: 'bang-skill' } }))
@@ -35,8 +35,12 @@ const start = async ($: any, on: any, box = '', store: Record<string, unknown> =
   })
   on('prompt.read', () => ({ value: { text: box, cursor: box.length } }))
   on('prompt.fill', (_: any, e: any) => {
-    seen.filled.push(e.text)
+    seen.filled.push({ text: e.text, mode: e.mode })
     return { isFilled: true }
+  })
+  on('prompt.submit', (_: any, e: any) => {
+    seen.asked.push(e.text)
+    return { text: e.text }
   })
   on('ui.open', () => {
     seen.opened += 1
@@ -70,20 +74,32 @@ test('a press runs the skill with the typed request', async ($, on) => {
   await ui.unmount()
 })
 
-test('a press takes the draft of the chat box', async ($, on) => {
-  const { seen } = await start($, on, '/app sửa menu')
+test('with nothing typed Claude is asked about the skill, and nothing runs', async ($, on) => {
+  const { seen } = await start($, on, 'bản nháp của tôi')
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   await ui.press({ key: 'run:apple-design' })
-  expect(seen.ran[0]?.args).toBe('sửa menu')
-  expect(seen.filled).toEqual([''])
+  expect(seen.ran).toEqual([])
+  expect(seen.asked.length).toBe(1)
+  expect(seen.asked[0]).toMatch(/"apple-design"[^]*Mô tả[^]*Gợi ý[^]*muốn làm gì/)
+  expect(seen.filled).toEqual([])
   await ui.unmount()
 })
 
-test('with nothing typed it points at the last request', async ($, on) => {
+test('the command goes in at the caret, a space apart, and nothing runs', async ($, on) => {
+  const { seen } = await start($, on, 'sửa menu')
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'insert:apple-design' })
+  expect(seen.filled).toEqual([{ text: ' /apple-design ', mode: 'insert' }])
+  expect(seen.ran).toEqual([])
+  expect(seen.asked).toEqual([])
+  await ui.unmount()
+})
+
+test('in an empty chat box the command starts the line', async ($, on) => {
   const { seen } = await start($, on)
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
-  await ui.press({ key: 'run:apple-design' })
-  expect(seen.ran[0]?.args).toMatch(/yêu cầu gần nhất/)
+  await ui.press({ key: 'insert:apple-design' })
+  expect(seen.filled[0]?.text).toBe('/apple-design ')
   await ui.unmount()
 })
 
@@ -116,12 +132,12 @@ test('closed by hand, it stays closed in the next chat', async ($, on) => {
   expect(seen.opened).toBe(0)
 })
 
-test('the desktop draws a picture card, and the card itself runs the skill', async ($, on) => {
+test('the desktop draws a picture card, and the card itself asks about the skill', async ($, on) => {
   const { seen } = await start($, on)
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect(await ui.find({ type: 'Svg' })).toBeDefined()
   await ui.press({ key: 'open:apple-design' })
-  expect(seen.ran[0]?.command).toBe('apple-design')
+  expect(seen.asked[0]).toMatch(/apple-design/)
   await ui.unmount()
 })
 

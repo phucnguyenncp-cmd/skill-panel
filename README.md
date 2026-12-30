@@ -4,7 +4,7 @@
 
 ## English
 
-A panel beside the chat that turns every skill you have into a button, sorted into categories with illustrations. Press a button and Claude applies that skill in the chat you have open.
+A panel beside the chat that turns every skill you have into a button, sorted into categories with illustrations. Press a button to use a skill in the chat you have open.
 
 By Phúc Nguyễn (N C P)
 
@@ -31,11 +31,12 @@ claude plugin install skill-panel --marketplace phucnguyenncp-cmd/skill-panel
 
 ### Use
 
-1. Type what you need in the box at the top.
-2. Press **Gợi ý skill** (Suggest skills), or pick a category yourself.
-3. Press **Dùng** (Use).
+Each skill has two buttons:
 
-Leave the box empty and the skill applies to your latest request in the chat.
+- **Dùng** (Use): Claude introduces the skill, suggests what it can do in this chat, then asks what you want.
+- **Gắn lệnh** (Insert command): writes `/skill-name` where your cursor is in the chat box, so you can finish the sentence yourself.
+
+Already know what you need? Type it in the box at the top of the panel, then press **Dùng** and the skill starts right away. Press **Gợi ý skill** (Suggest skills) to see which ones fit.
 
 - Press ☆ to pin a skill you use often.
 - Press **Đổi tên** (Change name) beside the heading to change your name.
@@ -52,7 +53,7 @@ Leave the box empty and the skill applies to your latest request in the chat.
 
 ## Tiếng Việt
 
-Một bảng nằm cạnh khung chat, gom tất cả skill bạn đang có thành các nút bấm, chia theo mục và có hình minh họa. Bấm một nút là Claude làm việc theo skill đó ngay trong đoạn chat đang mở.
+Một bảng nằm cạnh khung chat, gom tất cả skill bạn đang có thành các nút bấm, chia theo mục và có hình minh họa. Bấm một nút là dùng được skill ngay trong đoạn chat đang mở.
 
 By Phúc Nguyễn (N C P)
 
@@ -79,11 +80,12 @@ claude plugin install skill-panel --marketplace phucnguyenncp-cmd/skill-panel
 
 ### Cách dùng
 
-1. Gõ việc cần làm vào ô trên cùng.
-2. Bấm **Gợi ý skill**, hoặc tự chọn một mục.
-3. Bấm **Dùng**.
+Mỗi skill có hai nút:
 
-Để trống ô trên cùng thì skill áp dụng cho yêu cầu gần nhất trong đoạn chat.
+- **Dùng**: Claude giới thiệu skill, gợi ý việc làm được trong đoạn chat này, rồi hỏi bạn muốn làm gì.
+- **Gắn lệnh**: viết `/tên-skill` vào đúng chỗ con trỏ trong ô chat để bạn gõ tiếp.
+
+Đã biết cần làm gì thì gõ vào ô trên cùng của bảng rồi bấm **Dùng**, skill chạy ngay. Bấm **Gợi ý skill** để xem skill nào hợp.
 
 - Bấm ☆ để ghim skill hay dùng.
 - Bấm **Đổi tên** cạnh tiêu đề để đổi tên của bạn.
