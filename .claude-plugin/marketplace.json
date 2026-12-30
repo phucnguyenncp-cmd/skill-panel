@@ -1,0 +1,5 @@
+{
+  "name": "phucnguyenncp",
+  "owner": { "name": "Phúc Nguyễn (N C P)" },
+  "plugins": [{ "name": "skill-panel", "source": "./" }]
+}

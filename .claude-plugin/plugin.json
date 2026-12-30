@@ -1,0 +1,9 @@
+{
+  "name": "skill-panel",
+  "version": "0.5.2",
+  "description": "Bảng skill cạnh đoạn chat: mỗi skill một nút, bấm là chạy skill đó ngay trong đoạn chat.",
+  "author": {
+    "name": "Phúc Nguyễn (N C P)"
+  },
+  "types": "./types/index.d.ts"
+}
