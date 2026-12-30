@@ -2,6 +2,10 @@
 
 **Guide | Hướng dẫn:** [English](#english) | [Tiếng Việt](#tiếng-việt)
 
+<p align="center">
+  <img src="assets/skill-panel.png" width="760" alt="Bảng Skill cạnh khung chat của Claude: các mục có biểu tượng, mỗi skill là một thẻ có hình và hai nút Dùng, Gắn lệnh">
+</p>
+
 ## English
 
 A panel beside the chat that turns every skill you have into a button, sorted into categories with illustrations. Press a button to use a skill in the chat you have open.
