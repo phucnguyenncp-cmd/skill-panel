@@ -1,6 +1,6 @@
 # Skill Panel for Claude | Bảng Skill cho Claude
 
-[English](#english) | [Tiếng Việt](#tiếng-việt)
+**Guide | Hướng dẫn:** [English](#english) | [Tiếng Việt](#tiếng-việt)
 
 ## English
 
